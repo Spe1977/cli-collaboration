@@ -83,7 +83,8 @@ def _read_stdin_json() -> dict[str, Any]:
         return {}
 
 
-def _find_handoff_dir(payload: dict[str, Any]) -> Path:
+def _handoff_context(payload: dict[str, Any]) -> tuple[Path, Path]:
+    """Return the handoff directory and the base for relative tool paths."""
     candidates: list[Path] = []
     cwd = payload.get("cwd")
     if isinstance(cwd, str) and cwd.strip():
@@ -102,10 +103,15 @@ def _find_handoff_dir(payload: dict[str, Any]) -> Path:
     if not candidates:
         candidates.append(Path.cwd())
 
-    for cand in candidates:
-        if (cand / "AGENT_HANDOFF.md").is_file():
-            return cand
-    return candidates[0]
+    for candidate in candidates:
+        start = candidate.resolve()
+        for directory in (start, *start.parents):
+            if (directory / "AGENT_HANDOFF.md").is_file():
+                return directory, start
+            # A worktree or submodule can have a .git file instead of a directory.
+            if (directory / ".git").exists():
+                break
+    return candidates[0], candidates[0]
 
 
 def _is_paused(handoff_dir: Path, handoff_text: str) -> bool:
@@ -333,7 +339,7 @@ def _emit_pre_tool_decision(
 
 
 def _handle_session_start(runtime: str, payload: dict[str, Any]) -> dict[str, Any]:
-    handoff_dir = _find_handoff_dir(payload)
+    handoff_dir, _ = _handoff_context(payload)
     handoff_path = handoff_dir / "AGENT_HANDOFF.md"
     if not handoff_path.is_file():
         return _emit_session_start(runtime, None)
@@ -348,7 +354,7 @@ def _handle_pre_tool(
     destructive_mode: str,
     ownership_mod: Any,
 ) -> dict[str, Any]:
-    handoff_dir = _find_handoff_dir(payload)
+    handoff_dir, edit_base = _handoff_context(payload)
     handoff_path = handoff_dir / "AGENT_HANDOFF.md"
     if not handoff_path.is_file():
         return _emit_pre_tool_allow(runtime)
@@ -381,6 +387,7 @@ def _handle_pre_tool(
             or ""
         )
         if raw_path:
+            raw_path = str(edit_base / raw_path)
             norm_path = ownership_mod.normalize_target_path(raw_path, handoff_dir)
             if norm_path == "AGENT_HANDOFF.md":
                 return _emit_pre_tool_allow(runtime)
@@ -417,7 +424,7 @@ def _handle_stop(
     if isinstance(term_reason, str) and term_reason and term_reason != "NO_TOOL_CALL":
         return {"decision": "allow"}
 
-    handoff_dir = _find_handoff_dir(payload)
+    handoff_dir, _ = _handoff_context(payload)
     handoff_path = handoff_dir / "AGENT_HANDOFF.md"
     if not handoff_path.is_file():
         return {"decision": "allow"}

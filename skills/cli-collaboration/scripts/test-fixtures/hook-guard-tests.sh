@@ -400,4 +400,51 @@ if hooks_dir.is_dir():
             assert res.returncode == 0, f"template {tf.name} failed with flags {flags}: {res.stderr}"
             json.loads(res.stdout)
     print("ok - hook-example-templates-valid")
+
+# 12. Discover the nearest handoff from a nested cwd and resolve edits from there.
+src = ws / "src"
+src.mkdir()
+for target, expected in (
+    (str(src / "claude.ts"), "deny"),
+    ("./claude.ts", "deny"),
+    ("../.env", "deny"),
+    ("../CHANGELOG.md", "deny"),
+    (".env", "allow"),  # src/.env is distinct from the reserved root .env
+    ("cli.ts", "allow"),
+):
+    out = run_hook(
+        "gemini",
+        "pre-tool",
+        {"cwd": str(src), "toolName": "write_file", "toolInput": {"path": target}},
+    )
+    assert out["decision"] == expected, f"nested cwd: {target} expected {expected}, got {out}"
+
+nested = src / "nested"
+nested.mkdir()
+summary = run_hook("claude", "session-start", {"cwd": str(nested)})
+assert "Implement hook guards." in summary["hookSpecificOutput"]["additionalContext"]
+assert run_hook("claude", "session-start", {}, cwd=nested) == summary
+edit = {"tool_name": "Edit", "tool_input": {"file_path": "../../.env"}}
+decision = run_hook("claude", "pre-tool", edit, cwd=nested)
+assert decision["hookSpecificOutput"]["permissionDecision"] == "deny", decision
+edit["cwd"] = str(nested)
+edit["projectDir"] = str(ws)
+assert run_hook("claude", "pre-tool", edit) == decision
+
+(src / "AGENT_HANDOFF.md").write_text(
+    saved.replace("Implement hook guards.", "Work on nested project."), encoding="utf-8"
+)
+nearest = run_hook("claude", "session-start", {"cwd": str(nested)})
+assert "Work on nested project." in nearest["hookSpecificOutput"]["additionalContext"]
+
+for kind in ("repo", "worktree"):
+    child = src / kind
+    (child / "lib").mkdir(parents=True)
+    if kind == "repo":
+        (child / ".git").mkdir()
+    else:
+        (child / ".git").write_text("gitdir: ../metadata\n", encoding="utf-8")
+    out = run_hook("claude", "session-start", {"cwd": str(child / "lib")})
+    assert out == {}, f"hook crossed a nested {kind} boundary: {out}"
+print("ok - hook-nested-cwd")
 PY
