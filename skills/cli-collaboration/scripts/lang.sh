@@ -111,10 +111,6 @@ is_configured_file() {
   [ -n "$lang" ] || [ -n "$label" ]
 }
 
-is_configured() {
-  is_configured_file "$(config_path)"
-}
-
 write_config() {
   local code="$1" label="$2" by="$3"
   local file dir tmp ts esc_label esc_by
@@ -199,7 +195,9 @@ cmd_set() {
 }
 
 cmd_ensure_noninteractive() {
-  if is_configured; then return 0; fi
+  if is_configured_file "$(config_path)" || is_configured_file "$(local_config_path)"; then
+    return 0
+  fi
   cmd_set "${CLI_COLLAB_LANG:-en}" --by "${CLI_COLLAB_AGENT:-noninteractive}"
 }
 

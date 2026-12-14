@@ -159,6 +159,12 @@ out="$(cd "$WORK_CWD" && "$LANG_SH" get)"; rc=$?
 assert_exit "get-local-exit0" 0 "$rc"
 assert_eq   "get-local-fr" "fr" "$out"
 
+(cd "$WORK_CWD" && CLI_COLLAB_LANG=de "$LANG_SH" ensure-noninteractive >/dev/null)
+assert_eq "ensure-preserves-local" "fr" "$(cd "$WORK_CWD" && "$LANG_SH" get)"
+rc=0
+[ ! -e "$XDG_CONFIG_HOME/cli-collaboration/config.json" ] || rc=1
+assert_exit "ensure-no-global-write" 0 "$rc"
+
 "$LANG_SH" set it >/dev/null
 out="$(cd "$WORK_CWD" && "$LANG_SH" get)"
 assert_eq "global-overrides-local" "it" "$out"
