@@ -30,8 +30,8 @@ allowed = {"name", "description", "metadata"}
 unexpected = sorted(set(data) - allowed)
 if unexpected:
     raise SystemExit(f"unsupported shared frontmatter keys: {unexpected}")
-if data.get("metadata", {}).get("version") != "2.6.0":
-    raise SystemExit("metadata.version must be 2.6.0")
+if data.get("metadata", {}).get("version") != "2.6.1":
+    raise SystemExit("metadata.version must be 2.6.1")
 PY
 
 if grep -q '^# CLI Collaboration (Grok)$' "$SKILL_MD"; then

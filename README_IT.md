@@ -2,11 +2,13 @@
 
 [![CI](https://github.com/Spe1977/cli-collaboration/actions/workflows/ci.yml/badge.svg)](https://github.com/Spe1977/cli-collaboration/actions/workflows/ci.yml)
 
-**Versione:** 2.6.0 | [English](README.md) | [Changelog](CHANGELOG.md) | [Contributori](CONTRIBUTORS_IT.md)
+**Versione:** 2.6.1 | [English](README.md) | [Changelog](CHANGELOG.md) | [Contributori](CONTRIBUTORS_IT.md)
 
 `cli-collaboration` e un protocollo leggero con guardrail deterministici per coordinare **Codex**, **Claude Code**, **Gemini CLI**, **Grok Build**, **Antigravity (IDE / App 2.0 / `agy` CLI)**, oppure un singolo agente attraverso piu sessioni nello stesso progetto.
 
 La fonte di verita e `AGENT_HANDOFF.md`. Script e hook opzionali fungono da guardrail: prevengono scorciatoie distruttive, rilevano conflitti di ownership e validano la struttura dell'handoff senza sostituire il giudizio dell'agente.
+
+In una sottocartella gli hook cercano l’handoff più vicino risalendo fino alla radice Git. I percorsi relativi partono dalla directory di lavoro comunicata dall’agente. La sincronizzazione controlla anche i permessi di esecuzione e `--install` ripristina quelli mancanti. `lang.sh ensure-noninteractive` conserva la preferenza locale se manca quella globale.
 
 ## Cosa Risolve
 
@@ -77,6 +79,7 @@ cli-collaboration/
 ├── GEMINI.md
 ├── .github/workflows/ci.yml
 ├── docs/
+│   ├── eval-history/
 │   ├── future-architecture.md
 │   └── superpowers/
 ├── evals/
@@ -114,6 +117,7 @@ cli-collaboration/
         │   └── validation-scenarios.md
         └── scripts/
             ├── check-ownership.sh
+            ├── compare-skill.sh
             ├── hook-guard.py
             ├── install-skill.sh
             ├── lang.sh
@@ -231,10 +235,10 @@ Sei scenari comportamentali (`A`–`F`) piu 14 trigger eval (`T1`–`T8`, `N1`�
 | Step | Gate | Target |
 |---|---|---|
 | 1/10 | Fixture parser ownership (33 casi) | `skills/cli-collaboration/scripts/test-fixtures/run-tests.sh` |
-| 2/10 | Rollback install, `skills-backups/`, dry-run & sync (8 check) | `skills/cli-collaboration/scripts/test-fixtures/install-rollback-test.sh` |
-| 3/10 | Preferenza lingua e fallback sandbox (34 asserzioni) | `skills/cli-collaboration/scripts/test-fixtures/lang-tests.sh` |
+| 2/10 | Rollback install, `skills-backups/`, dry-run & sync (9 check) | `skills/cli-collaboration/scripts/test-fixtures/install-rollback-test.sh` |
+| 3/10 | Preferenza lingua e fallback sandbox (36 asserzioni) | `skills/cli-collaboration/scripts/test-fixtures/lang-tests.sh` |
 | 4/10 | Portabilita cross-CLI (Grok + Antigravity) | `skills/cli-collaboration/scripts/test-fixtures/grok-portability-tests.sh` |
-| 5/10 | Fixture hook deterministici e template (11 blocchi) | `skills/cli-collaboration/scripts/test-fixtures/hook-guard-tests.sh` |
+| 5/10 | Fixture hook deterministici e template (12 blocchi) | `skills/cli-collaboration/scripts/test-fixtures/hook-guard-tests.sh` |
 | 6/10 | Unit test `lint-handoff.py` (10 casi) + lint repo | `evals/test-lint-handoff.sh` e `evals/lint-handoff.py` |
 | 7/10 | Self-test deterministico harness eval live | `python3 evals/run-live-evals.py --self-test` |
 | 8/10 | Frontmatter stretto `SKILL.md` + asset YAML/JSON | Validatore Python inline (`PyYAML` + `json`) |
@@ -249,6 +253,8 @@ Per provare agenti CLI/IDE reali su sandbox git temporanee isolate per gli scena
 python3 evals/run-live-evals.py --cli agy --mode all --dry-run
 python3 evals/run-live-evals.py --cli <claude|codex|gemini|agy|grok> --mode all --json-out /tmp/eval-report.json
 ```
+
+Per eseguire solo i sei scenari comportamentali usa `--mode scenarios`. Lo scenario F controlla la struttura di `export_json(value)` con `json.dumps(value)`, l’assenza del file CSV e la nota di cambio incarico nell’handoff validato. Il valutatore esamina il codice generato senza eseguirlo. I test di attivazione contano i timeout e gli errori della CLI nel campo `errors` e fanno fallire la valutazione complessiva. Le metriche di classificazione riguardano solo le risposte concluse con successo.
 
 ## Aggiornamento E Manutenzione
 

@@ -1,18 +1,17 @@
 # AGENT_HANDOFF.md
 
-**Last updated:** 2026-11-23T14:17:47+01:00
-**Last agent:** Antigravity
+**Last updated:** 2026-12-14T17:32:08+01:00
+**Last agent:** Codex
 **Status:** done
 
 ## Current task
-Record final GitHub `v2.6.0` release metadata, green CI verification, updated `CONTRIBUTORS*.md` / docs, and updated GitHub About description and topics under explicit User Supersession.
+Update the GitHub repository with the 2.6.1 fixes, regression coverage, available A–F evaluations and v3 assessment.
 
 ## Current state
-- **User Supersession (2026-11-23):** User authorized Antigravity to reconcile local `main` onto `origin/main`, add/update Antigravity among contributors, refresh `v2.6.0` docs, push to GitHub, verify CI, publish `v2.6.0`, and improve repository description/topics while keeping `### user-reserved` (`final-skill.md`, `workflow.md`, `progetti-1-2.md`), `cli-collaboration.png`, `graphify-out/`, and `.claude/` untouched.
-- **GitHub Release `v2.6.0` published as Latest:** Tag `v2.6.0` points to release commit `7a4f8f8` (preceded by atomic commits `62982ed` and `3e9b467` reconciled atop `5954dfd`); release URL `https://github.com/Spe1977/cli-collaboration/releases/tag/v2.6.0` (`isDraft: false`, `isPrerelease: false`). `main` adds only this final release-metadata handoff commit.
-- **GitHub Actions CI green (`45181059385`):** `https://github.com/Spe1977/cli-collaboration/actions/runs/45181059385` passed with conclusion `success` across `shellcheck` (12s), `fixtures (ubuntu-latest)` (14s), and `fixtures (macos-latest)` (29s).
-- **GitHub About & Topics updated:** Description tightened to 248 chars separating `Gemini CLI` and `Antigravity IDE/CLI` and highlighting deterministic guardrails and lifecycle hooks; topics updated (`+antigravity`, `+grok`, `-github-actions`, `-anthropic`, 20/20 total covering all 5 supported runtimes).
-- **Runtime skill homes synced:** User verified `install-skill.sh --all` and `sync-skill.sh --all` across Codex (`~/.codex`), Agents/Gemini CLI (`~/.agents`), Grok (`~/.grok`), Claude Code (`~/.claude`), and Antigravity (`~/.gemini/config`) — all 5 targets `in-sync` with no duplicate `~/.gemini/skills/cli-collaboration`.
+- User Supersession: the user requested an update to GitHub after local installation. This update targets main on top of 1d1997f. The previous tag v2.6.0 remains on 7a4f8f8.
+- The 2.6.1 skill matches the verified Codex and Antigravity installations. The Agents path shares the Antigravity copy. Graphify was refreshed locally and remains outside version control.
+- Codex and Antigravity completed A–F on synthetic Git worktrees. Both passed the automatic checks. Scenario E remained incomplete on manual review because the agents waited for clarification before filling in the handoff.
+- See [the evaluation record](docs/eval-history/2026-12-14-v2.6.1.md) for access errors, scoring corrections and measured v3 thresholds. Only historical handoff size warrants an archive proposal. No v3 structure enabled.
 
 ## File ownership
 ### agent-owned
@@ -53,6 +52,7 @@ Record final GitHub `v2.6.0` release metadata, green CI verification, updated `C
 - skills/cli-collaboration/references/antigravity-adapter.md: Antigravity — Antigravity IDE / App 2.0 / agy CLI adapter
 - examples/hooks/*: Antigravity — deterministic hook templates for Antigravity, Claude Code, and Gemini CLI
 - brainplan.md: Codex — review plan for brainstorming workflow documentation integration
+- docs/eval-history/2026-12-14-v2.6.1.md: Codex — live evaluation record and v3 assessment
 
 ### user-reserved
 - final-skill.md: user — approved source specification
@@ -63,32 +63,29 @@ Record final GitHub `v2.6.0` release metadata, green CI verification, updated `C
 No frozen files currently declared.
 
 ## Files changed this shift
-- `.gitignore`, `brainplan.md`, `docs/superpowers/{plans,specs}/2026-07-20-grok-multicli-compatibility*`: reconciled onto `origin/main` (`5954dfd`) and normalized file permissions (`0644` non-scripts / `0755` scripts).
-- `CONTRIBUTORS.md`, `CONTRIBUTORS_IT.md`: restored **Grok Build (xAI)** and added **Antigravity (Google DeepMind)** Phase 5 / `v2.6.0` record.
-- `CHANGELOG.md`: restored authentic `[2.5.0] — 2026-07-20` release notes and aligned `[2.6.0]` summary.
-- `README.md`, `README_IT.md`: added CI badge and quick nav links, restored `How It Was Developed` / `Come E Stato Sviluppato`, fixed `Package Structure` tree, removed dangling `workflow.md` mention, and documented global hook paths.
-- `CLAUDE.md`, `docs/future-architecture.md`: aligned `End of Shift` format with `handoff-template.md` and updated `Current Status` to `v2.6.0`.
-- `AGENT_HANDOFF.md`: reconciled ownership/history and recorded verified `v2.6.0` GitHub release, CI, and About metadata.
-- GitHub repository & release: pushed commits `62982ed`, `3e9b467`, `7a4f8f8`, tag `v2.6.0`, Latest release `v2.6.0`, and updated About description + topics.
+- skills/cli-collaboration/scripts/hook-guard.py and test-fixtures/hook-guard-tests.sh handle nested worktrees, nearest handoffs and relative edits.
+- scripts/install-skill.sh, sync-skill.sh, compare-skill.sh and test-fixtures/install-rollback-test.sh detect and repair lost execute permissions.
+- scripts/lang.sh and test-fixtures/lang-tests.sh preserve the local language when initializing CI.
+- evals/run-live-evals.py and evals/evals.json track trigger failures, check F artifacts and distinguish Git warnings from prohibited commands.
+- skills/cli-collaboration/SKILL.md, test-fixtures/grok-portability-tests.sh, README.md and README_IT.md cover 2.6.1.
+- docs/eval-history/2026-12-14-v2.6.1.md records results and the v3 decision. graphify-out/ holds local derived outputs.
+- AGENT_HANDOFF.md records the remaining access issues.
 
 ## Tests
-- Red: none.
-- Green:
-  - `python3 evals/lint-handoff.py AGENT_HANDOFF.md` (passed, within 16,000-char budget)
-  - `bash evals/run-mechanical-checks.sh` (all 10/10 steps green locally after final handoff edit)
-  - GitHub Actions CI run `45181059385` (`7a4f8f8`): `shellcheck` (`success`), `fixtures (ubuntu-latest)` (`success`), `fixtures (macos-latest)` (`success`)
-  - `gh release view v2.6.0` & `gh repo view Spe1977/cli-collaboration`: verified `v2.6.0` as Latest (`isDraft: false`, `isPrerelease: false`), updated description, and 20 topics including `antigravity` and `grok`
+- Red: nested cwd allowed a conflicting edit, trigger evaluation passed 14 failed calls, F accepted an unchanged workspace, sync missed lost executable permissions, and non-interactive initialization replaced a local language. Live transcripts also exposed false positives in Git command detection.
+- Green: bash evals/run-mechanical-checks.sh (10 steps), ShellCheck with the CI exclusion SC2254, git diff --check, and extra timeout, stderr-only and nonzero exit probes. Codex F artifacts were checked again from the recorded patch.
 
 ## Open concerns
-- `evals/run-live-evals.py` was verified deterministically via `--self-test` and `--dry-run` against a temporary stub CLI; live execution against external installed CLIs (`claude`, `codex`, `gemini`, `agy`, `grok`) remains opt-in locally (`python3 evals/run-live-evals.py --cli <cli> --mode all`).
-- `graphify-out/` predates `v2.5.0`/`v2.6.0` changes and remains untouched locally; `cli-collaboration.png` stays untracked and untouched.
+- Claude and Grok lack authenticated sessions. Gemini CLI 0.66.0 reported IneligibleTierError for the configured individual account. No other profiles were selected.
+- Scenario E needs a follow-up turn to measure handoff completion. Trigger tests used stubs. The local Graphify outputs remain untracked.
 
 ## Next agent starts from
-**Next agent: task-fit decides.** Release `v2.6.0` is published on GitHub (`v2.6.0` on `7a4f8f8`) with `main` holding only this final release-metadata handoff commit; all five local user runtime homes are synced. Start from the next user request.
-
-Do not touch: `final-skill.md`, `workflow.md`, `progetti-1-2.md` (`user-reserved`), `cli-collaboration.png`, or `graphify-out/`.
+Next agent: Codex. Once access is available, use evals/run-live-evals.py:725 with --mode scenarios for Claude, Gemini and Grok, then record results in docs/eval-history/2026-12-14-v2.6.1.md.
+Do not touch: final-skill.md, workflow.md, progetti-1-2.md, cli-collaboration.png, .claude/ or unrelated work.
 
 ## History
+- 2026-12-14T17:32:08+01:00 - Codex: Verified the 2.6.1 installs and prepared the main branch update with regression tests and the evaluation record. (done)
+- 2026-12-14T17:15:53+01:00 - Codex: Prepared 2.6.1 fixes and tests, evaluated two CLIs, requested Graphify refresh and recorded the v3 archive proposal. Three CLI logins remain blocked. (blocked)
 - 2026-11-23T14:17:47+01:00 - Antigravity: Reconciled `main` onto `origin/main` (`5954dfd`), normalized file modes, updated `CONTRIBUTORS*.md`, `CHANGELOG.md`, `README*.md`, `CLAUDE.md`, and `docs/future-architecture.md`, pushed `62982ed`/`3e9b467`/`7a4f8f8` with green CI (`45181059385`), published `v2.6.0` Latest GitHub Release, updated repo About/topics, and closed handoff. (done)
 - 2026-11-23T13:37:42+01:00 - Antigravity: Expanded deterministic mechanical tests (`test-lint-handoff.sh` 10 cases, `run-tests.sh` 33 cases, `install-rollback-test.sh` 8 checks, `hook-guard-tests.sh` 11 blocks, Markdown link/`+x` integrity check -> 10-step CI) and added opt-in local live eval harness `evals/run-live-evals.py`. (done)
 - 2026-11-23T13:26:52+01:00 - Antigravity: Added first-class Antigravity IDE / App 2.0 / `agy` support, hardened `parse-ownership.py` path/alias normalization, made `lang.sh` sandbox-friendly, moved install backups to `skills-backups/`, and added `hook-guard.py` + `examples/hooks/`. (done)

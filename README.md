@@ -2,11 +2,13 @@
 
 [![CI](https://github.com/Spe1977/cli-collaboration/actions/workflows/ci.yml/badge.svg)](https://github.com/Spe1977/cli-collaboration/actions/workflows/ci.yml)
 
-**Version:** 2.6.0 | [Italiano](README_IT.md) | [Changelog](CHANGELOG.md) | [Contributors](CONTRIBUTORS.md)
+**Version:** 2.6.1 | [Italiano](README_IT.md) | [Changelog](CHANGELOG.md) | [Contributors](CONTRIBUTORS.md)
 
 `cli-collaboration` is a lightweight protocol and deterministic guardrail toolkit for coordinating **Codex**, **Claude Code**, **Gemini CLI**, **Grok Build**, **Antigravity (IDE / App 2.0 / `agy` CLI)**, or a single agent across multiple sessions in the same project.
 
 The source of truth is `AGENT_HANDOFF.md`. Scripts and optional lifecycle hooks are guardrails: they prevent destructive shortcuts, detect ownership conflicts, and validate handoff structure without replacing agent judgment.
+
+From a subdirectory, hooks look for the nearest handoff up to the Git root. Relative edit paths start at the working directory supplied by the agent. Sync also checks executable permissions and `--install` restores missing ones. When no global language is set, `lang.sh ensure-noninteractive` preserves an existing project preference.
 
 ## What It Solves
 
@@ -77,6 +79,7 @@ cli-collaboration/
 ├── GEMINI.md
 ├── .github/workflows/ci.yml
 ├── docs/
+│   ├── eval-history/
 │   ├── future-architecture.md
 │   └── superpowers/
 ├── evals/
@@ -114,6 +117,7 @@ cli-collaboration/
         │   └── validation-scenarios.md
         └── scripts/
             ├── check-ownership.sh
+            ├── compare-skill.sh
             ├── hook-guard.py
             ├── install-skill.sh
             ├── lang.sh
@@ -231,10 +235,10 @@ Six behavioral scenarios (`A`–`F`) plus 14 trigger eval cases (`T1`–`T8`, `N
 | Step | Gate | Target |
 |---|---|---|
 | 1/10 | Ownership parser fixtures (33 cases) | `skills/cli-collaboration/scripts/test-fixtures/run-tests.sh` |
-| 2/10 | Install rollback, `skills-backups/`, dry-run & sync (8 checks) | `skills/cli-collaboration/scripts/test-fixtures/install-rollback-test.sh` |
-| 3/10 | Language preference & sandbox fallback (34 assertions) | `skills/cli-collaboration/scripts/test-fixtures/lang-tests.sh` |
+| 2/10 | Install rollback, `skills-backups/`, dry-run & sync (9 checks) | `skills/cli-collaboration/scripts/test-fixtures/install-rollback-test.sh` |
+| 3/10 | Language preference & sandbox fallback (36 assertions) | `skills/cli-collaboration/scripts/test-fixtures/lang-tests.sh` |
 | 4/10 | Cross-CLI portability (Grok + Antigravity) | `skills/cli-collaboration/scripts/test-fixtures/grok-portability-tests.sh` |
-| 5/10 | Deterministic hook guard & template fixtures (11 blocks) | `skills/cli-collaboration/scripts/test-fixtures/hook-guard-tests.sh` |
+| 5/10 | Deterministic hook guard & template fixtures (12 blocks) | `skills/cli-collaboration/scripts/test-fixtures/hook-guard-tests.sh` |
 | 6/10 | `lint-handoff.py` unit tests (10 cases) + repo handoff lint | `evals/test-lint-handoff.sh` & `evals/lint-handoff.py` |
 | 7/10 | Opt-in live eval harness deterministic self-test | `python3 evals/run-live-evals.py --self-test` |
 | 8/10 | Strict `SKILL.md` frontmatter + YAML/JSON assets | Inline Python validator (`PyYAML` + `json`) |
@@ -249,6 +253,8 @@ To test real installed CLI/IDE agents against isolated temporary git sandboxes f
 python3 evals/run-live-evals.py --cli agy --mode all --dry-run
 python3 evals/run-live-evals.py --cli <claude|codex|gemini|agy|grok> --mode all --json-out /tmp/eval-report.json
 ```
+
+Use `--mode scenarios` to run only the six behavioral scenarios. Scenario F checks for `export_json(value)` returning `json.dumps(value)`, the absence of the obsolete CSV file and a supersession note in a valid handoff. The evaluator inspects generated code without executing it. Trigger timeouts and CLI failures increment `errors` and fail the whole run. Classification metrics cover successful invocations only.
 
 ## Updating And Maintenance
 

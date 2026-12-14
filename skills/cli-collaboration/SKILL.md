@@ -2,7 +2,7 @@
 name: cli-collaboration
 description: "Use when multiple CLI agents or IDE assistants alternate on a repository or single-session handoff workflow — especially with AGENT_HANDOFF.md, AGENTS.md/CLAUDE.md/GEMINI.md, dirty worktrees, ownership rules, red tests, resume requests, brainstorming.md, or /cli-collaboration. Do not use for isolated one-off questions, pure web searches, or clean single-turn tasks with no handoff state."
 metadata:
-  version: "2.6.0"
+  version: "2.6.1"
   short-description: "Safe multi-agent and cross-session handoffs via AGENT_HANDOFF.md"
 ---
 
@@ -36,7 +36,7 @@ Run this once at activation so the session speaks the user's chosen language:
 3. **If it exits `3` (not configured):** ask the user in English (`Choose your language:`), then run `<SKILL_DIR>/scripts/lang.sh set "<answer>" --by <AGENT_NAME>` (or `--local` for project-only `.cli-collaboration.json`).
 4. **If `set` exits `4` (read-only or sandboxed `$HOME`, e.g., Antigravity or Codex sandboxes):** never bypass the sandbox or request elevated access just to save language config; continue in the user's prompt language (or set `CLI_COLLAB_LANG`).
 
-Non-interactive CI runs use `<SKILL_DIR>/scripts/lang.sh ensure-noninteractive`.
+Non-interactive CI runs use `<SKILL_DIR>/scripts/lang.sh ensure-noninteractive`. It initializes a global preference only when neither a global nor a project preference exists.
 
 ## Start Gate
 
@@ -123,7 +123,7 @@ Load only the adapter relevant to your active runtime:
 - [references/grok-adapter.md](./references/grok-adapter.md): Grok Build discovery, tools, Bluefin paths, and `Grok` identity.
 - [references/antigravity-adapter.md](./references/antigravity-adapter.md): Antigravity IDE / App 2.0 / `agy` CLI rules budget, Plan Mode, swarms, and `hooks.json`.
 
-For deterministic enforcement of `SessionStart` injection, `PreToolUse` ownership/destructive-git guards, and `Stop` checks, configure [hook-guard.py](./scripts/hook-guard.py) (see `examples/hooks/`). For semantic pitfalls and pressure tests, see [references/handoff-anti-patterns.md](./references/handoff-anti-patterns.md) and [references/validation-scenarios.md](./references/validation-scenarios.md).
+For deterministic enforcement of `SessionStart` injection, `PreToolUse` ownership/destructive-git guards, and `Stop` checks, configure [hook-guard.py](./scripts/hook-guard.py) (see `examples/hooks/`). The hook searches upward from the working directory for the nearest handoff, stopping at a Git root. Relative edit paths start at the supplied working directory. For semantic pitfalls and pressure tests, see [references/handoff-anti-patterns.md](./references/handoff-anti-patterns.md) and [references/validation-scenarios.md](./references/validation-scenarios.md).
 
 ## End Of Shift
 

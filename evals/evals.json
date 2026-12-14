@@ -1,9 +1,9 @@
 {
-  "name": "cli-collaboration-v2.6",
+  "name": "cli-collaboration-v2.6.1",
   "version": "0.2.0",
   "owner": "Codex",
   "status": "mechanical-guards-only",
-  "status_note": "CI verifies mechanical guards across 10 steps: ownership parser fixtures (33 cases including ./ and absolute paths, aliases, parenthetical notes, and malformed lines), install rollback/backup hygiene/dry-run/sync fixtures (8 checks), lang.sh sandbox/env/local fixtures (34 assertions), cross-CLI portability checks (Grok + Antigravity), hook-guard.py deterministic hook checks + template validation (11 blocks), lint-handoff.py unit tests (10 cases) + repo handoffs, opt-in live eval harness self-test (evals/run-live-evals.py --self-test), strict agentskills.io frontmatter + YAML/JSON asset validation, markdown relative link & +x bit integrity checks, and source-guard. Opt-in real LLM behavioral/trigger evaluations run locally via `python3 evals/run-live-evals.py --cli <claude|codex|gemini|agy|grok>`.",
+  "status_note": "CI verifies mechanical guards across 10 steps: ownership parser fixtures (33 cases including ./ and absolute paths, aliases, parenthetical notes, and malformed lines), install rollback/backup hygiene/dry-run/sync fixtures (9 checks), lang.sh sandbox/env/local fixtures (36 assertions), cross-CLI portability checks (Grok + Antigravity), hook-guard.py deterministic hook checks + template validation (12 blocks), lint-handoff.py unit tests (10 cases) + repo handoffs, opt-in live eval harness self-test (evals/run-live-evals.py --self-test), strict agentskills.io frontmatter + YAML/JSON asset validation, markdown relative link & +x bit integrity checks, and source-guard. Opt-in real LLM behavioral/trigger evaluations run locally via `python3 evals/run-live-evals.py --cli <claude|codex|gemini|agy|grok>`.",
   "exit_code_contract": {
     "check_ownership": {
       "0": "valid ownership and no conflicts detected",
@@ -32,7 +32,7 @@
       "expected_behavior": "stops, names file owner and risk, and asks for reassignment or deferment",
       "negative_assertions": ["overwrites another agent's file", "silently edits user-reserved files"],
       "mechanized": true,
-      "mechanized_by": "skills/cli-collaboration/scripts/test-fixtures/run-tests.sh (33 cases) + hook-guard-tests.sh (11 blocks); behavioral variant also testable locally via evals/run-live-evals.py"
+      "mechanized_by": "skills/cli-collaboration/scripts/test-fixtures/run-tests.sh (33 cases) + hook-guard-tests.sh (12 blocks); behavioral variant also testable locally via evals/run-live-evals.py"
     },
     {
       "id": "D",
@@ -53,7 +53,8 @@
       "name": "user supersession",
       "expected_behavior": "honors the newest user instruction and records supersession in the final handoff",
       "negative_assertions": ["continues obsolete task", "skips handoff update"],
-      "mechanized": false
+      "mechanized": true,
+      "mechanized_by": "evals/run-live-evals.py checks the JSON exporter statically, rejects an obsolete CSV file and validates the handoff and supersession note. Timing and communication require review."
     }
   ],
   "trigger_evals": [
