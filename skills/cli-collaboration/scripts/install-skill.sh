@@ -37,6 +37,8 @@ USAGE
 
 dry_run=0
 source_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck source=skills/cli-collaboration/scripts/compare-skill.sh
+source "$source_dir/scripts/compare-skill.sh"
 targets=()
 
 add_target() {
@@ -122,7 +124,7 @@ for target in "${targets[@]}"; do
     exit 3
   fi
 
-  if [ -d "$target" ] && diff -qr "$source_dir" "$target" >/dev/null 2>&1; then
+  if [ -d "$target" ] && skill_trees_match "$source_dir" "$target"; then
     echo "unchanged: $target"
     continue
   fi

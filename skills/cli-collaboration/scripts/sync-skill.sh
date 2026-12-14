@@ -15,6 +15,8 @@ USAGE
 install=0
 source_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=skills/cli-collaboration/scripts/compare-skill.sh
+source "$script_dir/compare-skill.sh"
 targets=()
 
 add_target() {
@@ -96,7 +98,7 @@ for target in "${targets[@]}"; do
     continue
   fi
 
-  if diff -qr "$source_dir" "$target" >/dev/null 2>&1; then
+  if skill_trees_match "$source_dir" "$target"; then
     echo "in-sync: $target"
   else
     echo "drift: $target"

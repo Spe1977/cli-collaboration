@@ -194,3 +194,19 @@ rc=$?
 set -e
 [ "$rc" -eq 2 ] || fail "missing SKILL.md expected exit 2, got $rc"
 echo "ok - invalid-source-missing-skill-md"
+
+# 9. Identical bytes with a missing executable bit still require repair.
+mkdir -p "$SRC/scripts/sub dir"
+script="scripts/sub dir/task.sh"
+printf '#!/bin/sh\nexit 0\n' > "$SRC/$script"
+chmod 755 "$SRC/$script"
+"$INSTALL_SH" --source "$SRC" --target "$TARGET" >/dev/null
+chmod 644 "$TARGET/$script"
+rc=0
+out="$("$SYNC_SH" --source "$SRC" --target "$TARGET")" || rc=$?
+[ "$rc" -eq 1 ] && [ "$out" = "drift: $TARGET" ] || fail "missed execute-bit drift: $out"
+[ ! -x "$TARGET/$script" ] || fail "read-only sync changed mode"
+"$SYNC_SH" --install --source "$SRC" --target "$TARGET" >/dev/null
+[ -x "$TARGET/$script" ] || fail "sync --install did not restore executable"
+"$SYNC_SH" --source "$SRC" --target "$TARGET" >/dev/null
+echo "ok - executable-drift-and-repair"
